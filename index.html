@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Grade - Encontre as Estrelas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(255, 215, 0, 0.1);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px solid #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #bbb;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            margin: 30px auto;
+            width: fit-content;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .cell {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(145deg, #444, #333);
+            border: 2px solid #555;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.5em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell:hover {
+            background: linear-gradient(145deg, #555, #444);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .cell.revealed {
+            background: linear-gradient(145deg, #222, #111);
+            border-color: #ffd700;
+            cursor: default;
+        }
+
+        .cell.empty {
+            color: #888;
+        }
+
+        .cell.star {
+            color: #ffd700;
+            animation: pulse 0.6s ease;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.5);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-new {
+            background: linear-gradient(145deg, #ffd700, #ffed4e);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn-reset {
+            background: linear-gradient(145deg, #ff6b6b, #ff8787);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .victory {
+            color: #ffd700;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .cell {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2em;
+            }
+
+            .game-board {
+                gap: 5px;
+                padding: 15px;
+            }
+
+            .stat {
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⭐ Jogo da Grade ⭐</h1>
+        
+        <div class="info">
+            <div class="stat">
+                <div class="stat-label">Estrelas Encontradas</div>
+                <div class="stat-value" id="found">0/10</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Tentativas</div>
+                <div class="stat-value" id="attempts">0</div>
+            </div>
+        </div>
+
+        <div class="game-board" id="gameBoard"></div>
+
+        <div class="buttons">
+            <button class="btn-new" onclick="newGame()">🎮 Novo Jogo</button>
+            <button class="btn-reset" onclick="resetGame()">🔄 Reiniciar</button>
+        </div>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        const GRID_SIZE = 8;
+        const TOTAL_STARS = 10;
+        let gameBoard = [];
+        let revealed = [];
+        let starsFound = 0;
+        let attempts = 0;
+        let gameOver = false;
+
+        function initializeGame() {
+            gameBoard = Array(GRID_SIZE * GRID_SIZE).fill(false);
+            revealed = Array(GRID_SIZE * GRID_SIZE).fill(false);
+            starsFound = 0;
+            attempts = 0;
+            gameOver = false;
+
+            // Colocar estrelas aleatoriamente
+            let starsPlaced = 0;
+            while (starsPlaced < TOTAL_STARS) {
+                const randomPos = Math.floor(Math.random() * (GRID_SIZE * GRID_SIZE));
+                if (!gameBoard[randomPos]) {
+                    gameBoard[randomPos] = true;
+                    starsPlaced++;
+                }
+            }
+
+            renderBoard();
+            updateStats();
+            clearMessage();
+        }
+
+        function renderBoard() {
+            const boardElement = document.getElementById('gameBoard');
+            boardElement.innerHTML = '';
+
+            for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                
+                if (revealed[i]) {
+                    cell.classList.add('revealed');
+                    if (gameBoard[i]) {
+                        cell.classList.add('star');
+                        cell.textContent = '⭐';
+                    } else {
+                        cell.classList.add('empty');
+                        cell.textContent = '·';
+                    }
+                }
+                
+                cell.onclick = () => revealCell(i);
+                boardElement.appendChild(cell);
+            }
+        }
+
+        function revealCell(index) {
+            if (gameOver || revealed[index]) return;
+
+            revealed[index] = true;
+            attempts++;
+
+            if (gameBoard[index]) {
+                starsFound++;
+            }
+
+            updateStats();
+            renderBoard();
+
+            if (starsFound === TOTAL_STARS) {
+                gameOver = true;
+                showVictory();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('found').textContent = `${starsFound}/${TOTAL_STARS}`;
+            document.getElementById('attempts').textContent = attempts;
+        }
+
+        function showVictory() {
+            const message = document.getElementById('message');
+            message.textContent = `🎉 Parabéns! Você encontrou todas as ${TOTAL_STARS} estrelas em ${attempts} tentativas!`;
+            message.classList.add('victory');
+        }
+
+        function clearMessage() {
+            const message = document.getElementById('message');
+            message.textContent = '';
+            message.classList.remove('victory');
+        }
+
+        function newGame() {
+            initializeGame();
+        }
+
+        function resetGame() {
+            initializeGame();
+        }
+
+        // Iniciar o jogo quando a página carregar
+        window.addEventListener('load', initializeGame);
+    </script>
+</body>
+</html>
